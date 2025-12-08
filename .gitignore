@@ -1,0 +1,6 @@
+*.o
+*.exe
+processes.txt
+it2023100
+process_analyzer
+.DS_Store
