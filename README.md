@@ -1,4 +1,4 @@
-# Multithreaded System Monitor & Process Analyzer 🖥️
+# Multithreaded System Monitor & Process Analyzer
 
 > **Note:** Developed for the "Operating Systems" course (2024).
 > **Tech Stack:** C, Bash, Pthreads, Linux API.
