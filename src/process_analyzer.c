@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <stdint.h>
 
 //=============== Constants ===============
 //MAX_OFFSETS is the number of threads + 1 so the last thread knows how many bytes to read
@@ -168,7 +169,7 @@ int main(int argc, char** argv)
         }
 
         //if the thread exited with an error print the error and exit the program
-        if((ReturnCode)threadResult != NO_ERR) 
+        if((ReturnCode)(intptr_t)threadResult != NO_ERR) 
         {
             printf("Thread %d exited with: %s\n", i, translateErrorCode((ReturnCode)threadResult));
             return (ReturnCode)threadResult;
@@ -176,8 +177,8 @@ int main(int argc, char** argv)
     }
 
     //calculate the average
-    double avgRSS = sumRSS / NUM_THREADS;
-    double avgVSZ = sumVSZ / NUM_THREADS;
+    double avgRSS = (double) sumRSS / NUM_THREADS;
+    double avgVSZ = (double) sumVSZ / NUM_THREADS;
 
     printf("\nSUM CPU%%: %.2f\n", sumCPU);
     printf("SUM MEM%%: %.2f\n", sumMEM);
@@ -290,14 +291,14 @@ void* threadFunc(void* arg)
     if(pthread_mutex_lock(&fileLock) != 0)              //lock the mutex before accessing the file(with error checking)
     {
         fprintf(stderr, "%s\n", translateErrorCode(MUTEX_LOCK_ERR));
-        pthread_exit((void*)MUTEX_LOCK_ERR);
+        pthread_exit((void*)(intptr_t)MUTEX_LOCK_ERR);
     }  
 
     if(lseek(fd, offsets[lineNumber], SEEK_SET) == -1)  //seek to the offset with the offset array
     {
         fprintf(stderr, "%s\n", translateErrorCode(FILE_LSEEK_ERR));
         pthread_mutex_unlock(&fileLock);                //unlock the mutex before returning(without error check the program is ending execution)
-        pthread_exit((void*)FILE_LSEEK_ERR);
+        pthread_exit((void*)(intptr_t)FILE_LSEEK_ERR);
     }
 
     //read the line from the file
@@ -306,13 +307,13 @@ void* threadFunc(void* arg)
     {
         fprintf(stderr, "%s\n", translateErrorCode(FILE_READ_ERR));
         pthread_mutex_unlock(&fileLock);        //unlock the mutex before returning
-        pthread_exit((void*)FILE_READ_ERR);
+        pthread_exit((void*)(intptr_t)FILE_READ_ERR);
     }
     buffer[bytesRead] = '\0';                   //null-terminate the string
     if(pthread_mutex_unlock(&fileLock) !=0)     //unlock the mutex after accessing the file
     {
         fprintf(stderr, "%s\n", translateErrorCode(MUTEX_UNLOCK_ERR));
-        pthread_exit((void*)MUTEX_UNLOCK_ERR);
+        pthread_exit((void*)(intptr_t)MUTEX_UNLOCK_ERR);
     }
     
     ProcessLineInfo info;                           //parsed information
@@ -324,7 +325,7 @@ void* threadFunc(void* arg)
     if(pthread_mutex_lock(&varLock) != 0)           //lock the mutex before updating the variables
     {
         fprintf(stderr, "%s\n", translateErrorCode(MUTEX_LOCK_ERR));
-        pthread_exit((void*)MUTEX_LOCK_ERR);
+        pthread_exit((void*)(intptr_t)MUTEX_LOCK_ERR);
     }          
     //calculate the sum of CPU, MEM, RSS, VSZ
     sumCPU += info.cpu;
@@ -334,11 +335,11 @@ void* threadFunc(void* arg)
     if(pthread_mutex_unlock(&varLock) != 0)         //unlock the mutex after updating the variables
     {
         fprintf(stderr, "%s\n", translateErrorCode(MUTEX_UNLOCK_ERR));
-        pthread_exit((void*)MUTEX_UNLOCK_ERR);
+        pthread_exit((void*)(intptr_t)MUTEX_UNLOCK_ERR);
     }      
 
     printf("%-8d %-6.2f %-6.2f %-10d %-10d %-10d %-12d\n", 
         info.pid, info.cpu, info.mem, info.rss, info.vsz, pages, totalPages);
 
-    pthread_exit((void*)NO_ERR);
+    pthread_exit((void*)(intptr_t)NO_ERR);
 }

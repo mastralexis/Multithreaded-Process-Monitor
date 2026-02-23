@@ -38,7 +38,7 @@ function compile_c_file() {
     fi
 
     #compile the c file and check if it wasn't successful
-    gcc "$cfile" -o "$cfile_exe" || {
+    gcc "$cfile" -o "$cfile_exe" -pthread || {
         echo "C Program Compilation Failed"
         exit 1
     }
@@ -54,7 +54,7 @@ function monitor_zombies() {
     ps -eo pid,pcpu,pmem,rss,vsize,stat,ppid --sort -%cpu | head -11 >processes.txt
 
     #make a list of PPIDs that have zombie processes
-    list_of_zombie_parents=$(ps -eo pid,pcpu,pmem,rss,vsize,stat,ppid | awk '$6 == "Z" {print $7}')
+    list_of_zombie_parents=$(ps -eo pid,pcpu,pmem,rss,vsize,stat,ppid | awk '$6 ~ /Z/ {print $7}')
 
     #iterate through the list and for each parent send kill signal
     for ppid in $list_of_zombie_parents; do
@@ -85,7 +85,7 @@ function main() {
         monitor_zombies
 
         #run c program
-        ./$executable
+        ./$executable &
 
         #store c program pid ($!: PID of the most recently executed background command)
         c_program_pid=$!
