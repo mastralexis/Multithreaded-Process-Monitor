@@ -64,8 +64,11 @@ function monitor_zombies() {
 }
 
 function main() {
-    #hardcoded file .c name
-    local cfile="process_analyzer.c"
+    # get the directory where the script is located
+    local script_dir=$(dirname "$0")
+
+    # prepend the directory to the hardcoded file .c name
+    local cfile="$script_dir/process_analyzer.c"
 
     #check if the cfile exists if not end program execution
     check_file_existance "$cfile"
